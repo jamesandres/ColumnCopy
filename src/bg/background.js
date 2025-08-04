@@ -1,40 +1,31 @@
-// Bind the context handlers
-var contexts = {
-      copyColumn: chrome.contextMenus.create({
-        'title': 'Copy this column',
-        'contexts': ['all'],
-        'onclick': handleContextMenuClick
-      }),
-      copyTable: chrome.contextMenus.create({
-        'title': 'Copy entire table',
-        'contexts': ['all'],
-        'onclick': handleContextMenuClick
-      }),
-    };
+importScripts('../shared/shared.js');
 
-function handleContextMenuClick(info, tab) {
+// Bind the context handlers
+chrome.contextMenus.create({
+  id: 'copyColumn',
+  'title': 'Copy this column',
+  'contexts': ['all']
+});
+chrome.contextMenus.create({
+  id: 'copyTable',
+  'title': 'Copy entire table',
+  'contexts': ['all']
+});
+
+chrome.contextMenus.onClicked.addListener(function(info, tab) {
   switch (info.menuItemId) {
-    case contexts.copyColumn:
+    case 'copyColumn':
       chrome.tabs.sendMessage(tab.id, { columnCopyContextMenuClick: 'copyColumn' });
       break;
-    case contexts.copyTable:
+
+    case 'copyTable':
       chrome.tabs.sendMessage(tab.id, { columnCopyContextMenuClick: 'copyTable' });
       break;
   }
-}
-
-chrome.extension.onMessage.addListener(function(message, sender, sendResponse) {
-  if (message.toCopy) {
-    var textarea = document.getElementById("clipboardBridge");
-    textarea.value = message.toCopy;
-    textarea.focus();
-    textarea.select();
-    document.execCommand('copy');
-  }
 });
 
-chrome.extension.onRequest.addListener(function(request, sender, sendResponse) {
-  if (request.method === 'getOptions') {
+chrome.runtime.onMessage.addListener(function(message, sender, sendResponse) {
+  if (message.method === 'getOptions') {
     sendResponse({ options: getOptions() });
   }
   else {

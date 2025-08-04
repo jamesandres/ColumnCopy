@@ -8,7 +8,7 @@
   function ColumnCopy() {
     var that = this;
 
-    chrome.extension.sendRequest({ method: 'getOptions' }, function(response) {
+    chrome.runtime.sendMessage({ method: 'getOptions' }, function(response) {
       that.options = $.extend({}, response.options);
       that.init();
     });
@@ -283,10 +283,7 @@
   };
 
   ColumnCopy.prototype.copyValuesToClipboard = function (values) {
-    // Ping the background.html page, this is where the clipboard
-    // communication happens
-    // See: http://stackoverflow.com/a/8807145/806988
-    chrome.extension.sendMessage({ toCopy: values.join(this.options.rowSeparator) });
+    navigator.clipboard.writeText(values.join(this.options.rowSeparator));
   };
 
   // Expose for testing

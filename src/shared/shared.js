@@ -11,11 +11,11 @@ function getDefaultOptions () {
   };
 
 
-  if (window.navigator.userAgent.match(/Windows/) !== null) {
+  if (navigator.userAgent.match(/Windows/) !== null) {
     defaultOptions.rowSeparator = "\r\n"; // Yuck.
   }
 
-  if (window.navigator.userAgent.match(/Linux/) !== null) {
+  if (navigator.userAgent.match(/Linux/) !== null) {
     defaultOptions.columnHotkey = 'ctrl';
     defaultOptions.tableHotkey = 'ctrl+shift';
   }
@@ -24,13 +24,11 @@ function getDefaultOptions () {
 }
 
 function getOptions () {
-  var options = {};
+  var options = getDefaultOptions();
 
-  if (localStorage.options) {
-    options = $.extend(getDefaultOptions(), JSON.parse(localStorage.options));
-  } else {
-    options = getDefaultOptions();
-  }
+  chrome.storage.local.get(['options']).then((collection) => {
+    Object.assign(options, collection.options);
+  });
 
   return options;
 }
